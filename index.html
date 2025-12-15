@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh; 
+      margin: 0;
+      padding: 30px 15px;
+    }
+    .container {
+      background: white;
+      padding: 30px 20px; 
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      box-sizing: border-box;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 1.8em; 
+    }
+    .input-group {
+      margin-bottom: 25px; 
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 15px; /* KÍCH THƯỚC LỚN */
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 1.2em; /* KÍCH THƯỚC CHỮ LỚN */
+      text-transform: uppercase;
+    }
+    button {
+      width: 100%;
+      padding: 15px; /* KÍCH THƯỚC LỚN */
+      background-color: #ff6a00;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.2em; /* KÍCH THƯỚC CHỮ LỚN */
+      transition: background-color 0.3s;
+      margin-top: 5px;
+    }
+    button:hover {
+      background-color: #e56000;
+    }
+    .result-container {
+      margin-top: 30px; 
+      padding: 20px; 
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background-color: #fafafa;
+      display: none;
+      font-size: 1.1em; /* KÍCH THƯỚC CHỮ LỚN */
+    }
+    .info-item {
+      padding: 10px 0; 
+      border-bottom: 1px dotted #ddd;
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      font-weight: bold;
+      color: #555;
+      min-width: 140px; 
+    }
+    .info-value {
+      color: #333;
+      flex-grow: 1;
+      word-break: break-word;
+    }
+    .message {
+      text-align: center;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 8px;
+      font-weight: bold;
+      display: none;
+    }
+    .success {
+      background-color: #e6ffe6;
+      color: #008000;
+      border: 1px solid #008000;
+    }
+    .error {
+      background-color: #ffe6e6;
+      color: #cc0000;
+      border: 1px solid #cc0000;
+    }
+    .warning {
+      background-color: #fffbe6;
+      color: #cc9900;
+      border: 1px solid #cc9900;
+    }
+    #checkinButton {
+      background-color: #007bff;
+    }
+    #checkinButton:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>🎉 CHECK-IN LỄ TÔN VINH FPT UNIVERSITY</h2>
+  
+  <div class="input-group">
+    <input type="text" id="mssvInput" placeholder="Nhập MSSV hoặc Scan mã QR" onkeyup="if(event.keyCode === 13) checkInfo()">
+    <button onclick="checkInfo()" id="checkInfoButton">KIỂM TRA THÔNG TIN</button>
+  </div>
+  
+  <div id="loadingMessage" class="message warning" style="display: none;">Đang tìm kiếm...</div>
+  
+  <div id="resultContainer" class="result-container">
+    <div id="infoMessage" class="message success">✅ Thông tin đã được kiểm tra thành công!</div>
+    
+    <div class="info-item"><span class="info-label">1. Họ và tên:</span> <span id="hoTen" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">2. MSSV:</span> <span id="mssvDisplay" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">3. STT (Theo Sheet):</span> <span id="stt" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">4. Danh hiệu:</span> <span id="danhHieu" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">5. Số ghế Sinh viên:</span> <span id="soGheSV" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">6. Số ghế Phụ huynh:</span> <span id="soGhePH" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">7. Cánh:</span> <span id="canh" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">8. Email:</span> <span id="email" class="info-value"></span></div>
+    <div class="info-item"><span class="info-label">9. Số điện thoại:</span> <span id="sdt" class="info-value"></span></div>
+    
+    <div class="info-item warning" style="margin-top: 10px; border: 1px solid #cc9900; padding: 5px; border-radius: 5px; display: block;">
+        <div style="font-weight: bold; color: #555; margin-bottom: 5px;">Lời Chào/Chúc:</div>
+        <div id="chaoMung" class="info-value" style="font-weight: normal; color: #333;"></div>
+    </div>
+
+    <button onclick="confirmCheckin()" id="checkinButton" style="margin-top: 20px;">XÁC NHẬN CHECK-IN</button>
+  </div>
+  
+  <div id="checkinMessage" class="message success" style="display: none;"></div>
+
+  <div id="generalMessage" class="message error"></div>
+
+<script>
+  let studentData = {};
+  const mssvInput = document.getElementById('mssvInput');
+  const loadingMessage = document.getElementById('loadingMessage');
+  const resultContainer = document.getElementById('resultContainer');
+  const generalMessage = document.getElementById('generalMessage');
+  const checkinMessage = document.getElementById('checkinMessage');
+  
+  // Hàm hiển thị thông báo lỗi/thành công chung
+  function showMessage(element, text, type) {
+    element.textContent = text;
+    element.className = `message ${type}`;
+    element.style.display = 'block';
+  }
+
+  // Hàm ẩn tất cả thông báo
+  function hideAll() {
+    loadingMessage.style.display = 'none';
+    resultContainer.style.display = 'none';
+    generalMessage.style.display = 'none';
+    checkinMessage.style.display = 'none';
+  }
+
+  // 1. CHỨC NĂNG: KIỂM TRA THÔNG TIN (GỌI searchByMSSV)
+  function checkInfo() {
+    hideAll();
+    const mssv = mssvInput.value.trim();
+    
+    if (!mssv) {
+      showMessage(generalMessage, 'Vui lòng nhập MSSV.', 'error');
+      return;
+    }
+    
+    showMessage(loadingMessage, 'Đang tìm kiếm...', 'warning');
+    
+    google.script.run
+      .withSuccessHandler(displayInfo)
+      .withFailureHandler(handleError)
+      .searchByMSSV(mssv);
+  }
+
+  // Xử lý thông tin trả về từ searchByMSSV
+  function displayInfo(result) {
+    hideAll();
+    if (result.found) {
+      studentData = result;
+      
+      document.getElementById('hoTen').textContent = result.ho_ten;
+      document.getElementById('mssvDisplay').textContent = result.mssv;
+      document.getElementById('stt').textContent = result.stt;
+      document.getElementById('danhHieu').textContent = result.danh_hieu || 'Không có';
+      document.getElementById('soGheSV').textContent = result.so_ghe_sv || 'X';
+      document.getElementById('soGhePH').textContent = result.so_ghe_ph || 'X';
+      document.getElementById('canh').textContent = result.canh || 'X';
+      document.getElementById('email').textContent = result.email || 'X';
+      document.getElementById('sdt').textContent = result.sdt || 'X';
+      document.getElementById('chaoMung').textContent = result.chao_mung;
+      
+      resultContainer.style.display = 'block';
+      mssvInput.value = ''; // Xóa input sau khi tìm thấy
+      mssvInput.focus();
+      
+    } else {
+      showMessage(generalMessage, result.message, 'error');
+    }
+  }
+
+  // 2. CHỨC NĂNG: XÁC NHẬN CHECK-IN (GỌI recordCheckin)
+  function confirmCheckin() {
+    resultContainer.style.display = 'none';
+    showMessage(loadingMessage, 'Đang ghi nhận check-in...', 'warning');
+
+    google.script.run
+      .withSuccessHandler(handleCheckinSuccess)
+      .withFailureHandler(handleError)
+      .recordCheckin(studentData);
+  }
+
+  function handleCheckinSuccess(result) {
+    hideAll();
+    if (result.success) {
+      // Hiển thị thông tin check-in thành công (dùng lại dữ liệu studentData)
+      showMessage(checkinMessage, `CHECK-IN THÀNH CÔNG cho: ${studentData.ho_ten} (${studentData.mssv})`, 'success');
+      mssvInput.focus();
+    } else {
+      showMessage(generalMessage, result.message || 'Lỗi không xác định khi ghi nhận check-in.', 'error');
+    }
+  }
+
+  function handleError(error) {
+    hideAll();
+    showMessage(generalMessage, 'Lỗi hệ thống Apps Script: ' + error.message, 'error');
+  }
+</script>
+</div>
+</body>
+</html>
